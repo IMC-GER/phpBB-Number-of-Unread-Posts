@@ -30,4 +30,5 @@ $lang = array_merge($lang, [
 		1 => 'There is one topic with unread posts.',
 		2 => 'There are %d topics with unread posts.',
 	],
+	'NOUP_PASSWORDED_FORUMS' => 'This forum is password-protected.',
 ]);

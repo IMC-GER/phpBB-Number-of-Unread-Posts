@@ -37,6 +37,6 @@ if (empty($lang) || !is_array($lang))
 $lang = array_merge($lang, [
 	// Check php and phpBB extension requirments
 	'IMCGER_REQUIRE_SERVER_SIDE_MARKING' => 'Für die Funktion dieser Erweiterung muss die <u><a href="%s">Serverseitige Gelesen-Markierung</a></u> aktiviert sein.<br>Bitte aktualisiere deine Einstellungen.',
-	'IMCGER_REQUIRE_PHP'		=> 'Deine php Version ist %1$s. Benötigt wird eine Version %2$s.',
-	'IMCGER_REQUIRE_PHPBB'		=> 'Deine phpBB Version ist %1$s. Benötigt wird eine Version %2$s.',
+	'IMCGER_REQUIRE_PHP'				 => 'Deine php Version ist %1$s. Benötigt wird eine Version %2$s.',
+	'IMCGER_REQUIRE_PHPBB'				 => 'Deine phpBB Version ist %1$s. Benötigt wird eine Version %2$s.',
 ]);

@@ -10,7 +10,7 @@
 {% if noup_subforums_title is defined %}
 	<script>
 		{% for noup in noup_subforums_title -%}
-			$("a[href='{{ noup.URL|raw }}']").attr("title", "{{ noup.TITLE|e('js') }}");
+			$("a[href='{{ noup.URL|e('js') }}']").attr("title", "{{ noup.TITLE|e('js') }}");
 		{% endfor -%}
 	</script>
 {% endif %}

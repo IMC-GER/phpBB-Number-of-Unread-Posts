@@ -1,13 +1,13 @@
 # Number of unread posts
 ![Index view](https://raw.githubusercontent.com/IMC-GER/images/refs/heads/main/screenshots/numberofunrdposts/numberofunrdposts.gif)
 ## Description
-This phpBB extension add the number of unread posts and topics to the tooltip in the forum and index view. 
+This phpBB extension add the number of unread posts and topics to the tooltip in the forum and index view.
 
 [![Tests](https://github.com/IMC-GER/phpBB-Number-of-Unread-Posts/actions/workflows/tests.yml/badge.svg)](https://github.com/IMC-GER/phpBB-Number-of-Unread-Posts/actions/workflows/tests.yml)
 
 ### Version
-* v1.0.2
-* 26/10/2026
+- v1.0.3
+- 30/11/2026
 
 ### Requirements
 - phpBB >= 3.3.1 and < 4.0.0-dev

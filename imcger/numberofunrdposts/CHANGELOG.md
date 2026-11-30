@@ -1,6 +1,15 @@
 # Number of unread posts
 
 ## Changelog
+- v1.0.3 30.11.2026
+  - Changed: Checking variables in `noup_main_listener.php` to make the code more robust.
+  - Changed: Escaping all JS variable in TWIG.
+  - Changed: Don't count moved topics.
+  - Changed: Don't count passworded forums.
+  - Fixed: `trim()` Incorrect quotation marks corrected.
+  - Fixed: Typos in `ext.php` and `README.md`.
+  - Fixed: Issue with PostgreSQL.
+
 - v1.0.2 26.10.2026
   - Fixed: The number of unread topics from grandchild forums are not included in the count.
   - Fixed: The number of unread topics/posts count from invisible posts.

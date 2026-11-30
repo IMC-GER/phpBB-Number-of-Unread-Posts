@@ -31,7 +31,8 @@ class ext extends \phpbb\extension\base
 		// "Enable server-side topic marking" must be active.
 		if (!$config['load_db_lastread'])
 		{
-			$error_message[] = $language->lang('IMCGER_REQUIRE_SERVER_SIDE_MARKING',  append_sid($path_helper->get_phpbb_root_path() . $path_helper->get_adm_relative_path() . 'index.' . $path_helper->get_php_ext(), 'i=acp_board&amp;mode=load#load_db_lastread'));
+			$acp_url		 = $path_helper->get_phpbb_root_path() . ($path_helper->get_adm_relative_path() ?: 'adm/') . 'index.' . $path_helper->get_php_ext();
+			$error_message[] = $language->lang('IMCGER_REQUIRE_SERVER_SIDE_MARKING', append_sid($acp_url, 'i=acp_board&amp;mode=load#load_db_lastread'));
 		}
 
 		// Check php and phpBB extension requirments
@@ -44,4 +45,5 @@ class ext extends \phpbb\extension\base
 		}
 
 		return empty($error_message) ? true : $error_message;
-	}}
+	}
+}

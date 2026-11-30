@@ -19,6 +19,7 @@ class noup_main_listener implements EventSubscriberInterface
 	protected array	$search_num_unrd_posts;
 	protected array	$recenttopics_num_unrd_posts;
 	protected array $js_subforums_title;
+	protected array $passworded_forums;
 
 	public function __construct
 	(
@@ -36,6 +37,8 @@ class noup_main_listener implements EventSubscriberInterface
 		$this->search_num_unrd_posts		= [];
 		$this->recenttopics_num_unrd_posts	= [];
 		$this->js_subforums_title			= [];
+		$this->passworded_forums			= $user->get_passworded_forums();
+
 	}
 
 	public static function getSubscribedEvents(): array
@@ -121,19 +124,31 @@ class noup_main_listener implements EventSubscriberInterface
 
 		foreach ($subforums_row as $subforum)
 		{
+			$num_subforum_topic = 0;
 			$query = parse_url($subforum['U_SUBFORUM'], PHP_URL_QUERY);
 			parse_str($query, $query_ary);
-			$subforum_id = (int) $query_ary['f'];
 
-			$num_subforum_topic = $this->num_unrd_topics[$subforum_id] ?? 0;
+			if (isset($query_ary['f']))
+			{
+				$subforum_id		= (int) $query_ary['f'];
+				$num_subforum_topic = $this->num_unrd_topics[$subforum_id] ?? 0;
+			}
 
 			$this->js_subforums_title[] = [
 				'URL'	=> $subforum['U_SUBFORUM'],
-				'TITLE' => $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_subforum_topic),
+				'TITLE' => in_array($subforum_id, $this->passworded_forums) ? $this->language->lang('NOUP_PASSWORDED_FORUMS') : $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_subforum_topic),
 			];
 		}
 
-		$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_forum_topics);
+		if (in_array($forum_id, $this->passworded_forums))
+		{
+			$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_PASSWORDED_FORUMS');
+		}
+		else
+		{
+			$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_forum_topics);
+
+		}
 
 		$event['forum_row'] = $forum_row;
 	}
@@ -203,10 +218,16 @@ class noup_main_listener implements EventSubscriberInterface
 	 */
 	public function get_num_unrd_posts(array $topic_list): array
 	{
-		if (empty($topic_list))
+		$allowed_forum_ids = $this->get_allowed_forum_ids();
+		$topic_list		   = array_map('intval', $topic_list);
+
+		if (empty($allowed_forum_ids) || empty($topic_list))
 		{
 			return [];
 		}
+
+		$user_id	= (int) $this->user->data['user_id'];
+		$last_mark	= (int) $this->user->data['user_lastmark'];
 
 		$sql_array = [
 			'SELECT'	=> 'p.topic_id, COUNT(p.topic_id) AS unread_post_counter',
@@ -214,18 +235,19 @@ class noup_main_listener implements EventSubscriberInterface
 			'LEFT_JOIN' => [
 				[
 					'FROM' => [TOPICS_TRACK_TABLE => 'tt', ],
-					'ON'   => "tt.user_id = {$this->user->data['user_id']}
+					'ON'   => "tt.user_id = {$user_id}
 							AND tt.topic_id = p.topic_id",
 				],
 				[
 					'FROM' => [FORUMS_TRACK_TABLE => 'ft', ],
-					'ON'   => "ft.user_id = {$this->user->data['user_id']}
+					'ON'   => "ft.user_id = {$user_id}
 							AND ft.forum_id = p.forum_id",
 				],
 			],
 			'WHERE'		=> $this->db->sql_in_set('p.topic_id', $topic_list) . '
+						AND ' . $this->db->sql_in_set('p.forum_id', $allowed_forum_ids) . '
 						AND ' . (string) $this->content_visibility->get_global_visibility_sql('post', [], 'p.') . "
-						AND p.post_time > COALESCE(tt.mark_time, ft.mark_time, {$this->user->data['user_lastmark']}, 0)",
+						AND p.post_time > COALESCE(tt.mark_time, ft.mark_time, {$last_mark}, 0)",
 			'GROUP_BY'	=> 'p.topic_id',
 		];
 
@@ -242,26 +264,17 @@ class noup_main_listener implements EventSubscriberInterface
 	 */
 	public function get_num_unrd_topics(array $forum_ids): array
 	{
-		if (empty($forum_ids))
+		$allowed_forum_ids = $this->get_allowed_forum_ids();
+		$forum_ids		   = array_map('intval', $forum_ids);
+
+		if (empty($allowed_forum_ids) || empty($forum_ids))
 		{
 			return [];
 		}
 
-		// Get the allowed forums
-		$allowed_forum_ids = [];
-		$forum_read_ary	   = $this->auth->acl_getf('f_read');
-
-		foreach ($forum_read_ary as $forum_id => $allowed)
-		{
-			if ($allowed['f_read'])
-			{
-				$allowed_forum_ids[] = (int) $forum_id;
-			}
-		}
-
 		// Add allowed subforums to the forum list
 		$sql_array_forum_ids = [
-			'SELECT'	=> 'f1.forum_id, f1.parent_id',
+			'SELECT'	=> 'f1.forum_id, f1.parent_id, f1.right_id',
 			'FROM'		=> [FORUMS_TABLE => 'f1', ],
 			'LEFT_JOIN' => [
 				[
@@ -281,24 +294,33 @@ class noup_main_listener implements EventSubscriberInterface
 		$forum_ids	= $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
+		if (empty($forum_ids))
+		{
+			return [];
+		}
+
+		$user_id   = (int) $this->user->data['user_id'];
+		$last_mark = (int) $this->user->data['user_lastmark'];
+
 		$sql_array = [
 			'SELECT'	=> 't.forum_id, COUNT(t.topic_id) AS unread_topics_counter ',
 			'FROM'		=> [TOPICS_TABLE => 't', ],
 			'LEFT_JOIN' => [
 				[
 					'FROM' => [TOPICS_TRACK_TABLE => 'tt', ],
-					'ON'   => "tt.user_id = {$this->user->data['user_id']}
+					'ON'   => "tt.user_id = {$user_id}
 							AND tt.topic_id = t.topic_id",
 				],
 				[
 					'FROM' => [FORUMS_TRACK_TABLE => 'ft', ],
-					'ON'   => "ft.user_id = {$this->user->data['user_id']}
+					'ON'   => "ft.user_id = {$user_id}
 							AND ft.forum_id = t.forum_id",
 				],
 			],
 			'WHERE'		=> $this->db->sql_in_set('t.forum_id', array_column($forum_ids, 'forum_id')) . '
+						AND t.topic_moved_id = 0
 						AND ' . (string) $this->content_visibility->get_global_visibility_sql('topic', [], 't.') . "
-						AND t.topic_last_post_time > COALESCE(tt.mark_time, ft.mark_time, {$this->user->data['user_lastmark']}, 0)",
+						AND t.topic_last_post_time > COALESCE(tt.mark_time, ft.mark_time, {$last_mark}, 0)",
 			'GROUP_BY'	=> 't.forum_id',
 		];
 
@@ -324,5 +346,25 @@ class noup_main_listener implements EventSubscriberInterface
 		}
 
 		return $unread_topics_counter;
+	}
+
+	/**
+	 * Get the IDs of all forums the user is allowed to read
+	 */
+	protected function get_allowed_forum_ids(): array
+	{
+		$allowed_forum_ids = [];
+
+		foreach ($this->auth->acl_getf('f_read') as $forum_id => $allowed)
+		{
+			if (!empty($allowed['f_read']))
+			{
+				$allowed_forum_ids[] = (int) $forum_id;
+			}
+		}
+
+		$allowed_forum_ids = array_diff($allowed_forum_ids, $this->passworded_forums);
+
+		return $allowed_forum_ids;
 	}
 }

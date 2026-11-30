@@ -36,7 +36,7 @@ if (empty($lang) || !is_array($lang))
 
 $lang = array_merge($lang, [
 	// Check php and phpBB extension requirments
-	'IMCGER_REQUIRE_SERVER_SIDE_MARKING' => 'For this extension to work, “<u><a href="%s">Server-Side topic marking</a></u>” must be enabled.<br>Please update your settings.',
-	'IMCGER_REQUIRE_PHP'		=> 'Your php Version is %1$s. Version %2$s is required.',
-	'IMCGER_REQUIRE_PHPBB'		=> 'Your phpBB Version is %1$s. Version %2$s is required.',
+	'IMCGER_REQUIRE_SERVER_SIDE_MARKING' => 'For this extension to work, <u><a href="%s">Server-Side topic marking</a></u> must be enabled.<br>Please update your settings.',
+	'IMCGER_REQUIRE_PHP'				 => 'Your php Version is %1$s. Version %2$s is required.',
+	'IMCGER_REQUIRE_PHPBB'				 => 'Your phpBB Version is %1$s. Version %2$s is required.',
 ]);
