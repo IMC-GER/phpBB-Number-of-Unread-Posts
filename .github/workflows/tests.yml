@@ -5,11 +5,13 @@ on:
     branches:     # ... or remove this branches section to run tests on all your branches
       - main      # Main production branch
       - master    # Legacy or alternative main branch
+      - dev/*
   
   pull_request:   # Run tests when pull requests are made on these branches in your repo,
     branches:     # ... or remove this branches section to run tests on all your branches
       - main
       - master
+      - dev/*
 
 jobs:
   call-tests:
