@@ -1,6 +1,9 @@
 # Number of unread posts
 
 ## Changelog
+- v1.0.4-b1 13.12.2026
+  - Added: Change title when forums or topics mark unread
+
 - v1.0.3 30.11.2026
   - Changed: Checking variables in `noup_main_listener.php` to make the code more robust.
   - Changed: Escaping all JS variable in TWIG.
