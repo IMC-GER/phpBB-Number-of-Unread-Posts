@@ -5,7 +5,6 @@
   - Added: Change title when forums or topics mark unread.
   - Fixed: Sometimes the list of passworded forums is read before the password is checked. 
   - Fixed: Don't count subforum when the parent is passworded.
-  
 
 - v1.0.3 30.11.2026
   - Changed: Checking variables in `noup_main_listener.php` to make the code more robust.
