@@ -19,7 +19,7 @@ class noup_main_listener implements EventSubscriberInterface
 	protected array	$search_num_unrd_posts;
 	protected array	$recenttopics_num_unrd_posts;
 	protected array $js_subforums_title;
-	protected array $passworded_forums;
+	protected array|null $passworded_forums = null;
 
 	public function __construct
 	(
@@ -37,8 +37,6 @@ class noup_main_listener implements EventSubscriberInterface
 		$this->search_num_unrd_posts		= [];
 		$this->recenttopics_num_unrd_posts	= [];
 		$this->js_subforums_title			= [];
-		$this->passworded_forums			= $user->get_passworded_forums();
-
 	}
 
 	public static function getSubscribedEvents(): array
@@ -136,11 +134,11 @@ class noup_main_listener implements EventSubscriberInterface
 
 			$this->js_subforums_title[] = [
 				'URL'	=> $subforum['U_SUBFORUM'],
-				'TITLE' => in_array($subforum_id, $this->passworded_forums) ? $this->language->lang('NOUP_PASSWORDED_FORUMS') : $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_subforum_topic),
+				'TITLE' => in_array($subforum_id, $this->get_passworded_forums()) ? $this->language->lang('NOUP_PASSWORDED_FORUMS') : $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_subforum_topic),
 			];
 		}
 
-		if (in_array($forum_id, $this->passworded_forums))
+		if (in_array($forum_id, $this->get_passworded_forums()))
 		{
 			$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_PASSWORDED_FORUMS');
 		}
@@ -284,8 +282,7 @@ class noup_main_listener implements EventSubscriberInterface
 			],
 			'WHERE'		=> '(f1.forum_id = f2.forum_id
 						OR (f1.left_id > f2.left_id
-							AND f1.right_id < f2.right_id))
-						AND ' . $this->db->sql_in_set('f1.forum_id', $allowed_forum_ids),
+							AND f1.right_id < f2.right_id))',
 			'ORDER_BY'	=> 'f1.right_id ASC',
 		];
 
@@ -294,7 +291,9 @@ class noup_main_listener implements EventSubscriberInterface
 		$forum_ids	= $this->db->sql_fetchrowset($result);
 		$this->db->sql_freeresult($result);
 
-		if (empty($forum_ids))
+		$count_forum_ids = array_intersect(array_map('intval', array_column($forum_ids, 'forum_id')), $allowed_forum_ids);
+
+		if (empty($count_forum_ids))
 		{
 			return [];
 		}
@@ -317,7 +316,7 @@ class noup_main_listener implements EventSubscriberInterface
 							AND ft.forum_id = t.forum_id",
 				],
 			],
-			'WHERE'		=> $this->db->sql_in_set('t.forum_id', array_column($forum_ids, 'forum_id')) . '
+			'WHERE'		=> $this->db->sql_in_set('t.forum_id', $count_forum_ids) . '
 						AND t.topic_moved_id = 0
 						AND ' . (string) $this->content_visibility->get_global_visibility_sql('topic', [], 't.') . "
 						AND t.topic_last_post_time > COALESCE(tt.mark_time, ft.mark_time, {$last_mark}, 0)",
@@ -363,8 +362,21 @@ class noup_main_listener implements EventSubscriberInterface
 			}
 		}
 
-		$allowed_forum_ids = array_diff($allowed_forum_ids, $this->passworded_forums);
+		$allowed_forum_ids = array_diff($allowed_forum_ids, $this->get_passworded_forums());
 
 		return $allowed_forum_ids;
+	}
+
+	/**
+	 * Get the IDs of the password-protected forums
+	 */
+	protected function get_passworded_forums(): array
+	{
+		if ($this->passworded_forums === null)
+		{
+			$this->passworded_forums = $this->user->get_passworded_forums();
+		}
+
+		return $this->passworded_forums;
 	}
 }

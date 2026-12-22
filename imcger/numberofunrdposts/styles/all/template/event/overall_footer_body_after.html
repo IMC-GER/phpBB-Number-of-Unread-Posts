@@ -15,4 +15,28 @@
 	</script>
 {% endif %}
 
+<script>
+jQuery(
+	function($) {
+		let phpbbForumsCallback = phpbb.ajaxCallbacks['mark_forums_read'];
+		let phpbbTopicsCallback = phpbb.ajaxCallbacks['mark_topics_read'];
+
+		phpbb.addAjaxCallback(
+			'mark_forums_read', function(res) {
+				phpbbForumsCallback(res);
+				$('.forabg .topiclist.forums dt').attr('title', '{{ lang('NOUP_UNREAD_TOPICS', 0)|e('js') }}');
+				$('.forabg.rtng .topiclist.topics dt, .forabg.recent-topics .topiclist.topics dt').attr('title', '{{ lang('NOUP_UNREAD_POSTS', 0)|e('js') }}');
+
+			}
+		);
+
+		phpbb.addAjaxCallback(
+			'mark_topics_read', function(res) {
+				phpbbTopicsCallback(res);
+				$('.forumbg .topiclist.topics dt').attr('title', '{{ lang('NOUP_UNREAD_POSTS', 0)|e('js') }}');
+			}
+		);
+	}
+);
+</script>
 
