@@ -66,6 +66,17 @@ class noup_main_listener implements EventSubscriberInterface
 	}
 
 	/**
+	 * Get the number of unread topics
+	 */
+	public function display_forums_before(object $event): void
+	{
+		if ($this->user->data['is_registered'] && $this->config['load_db_lastread'])
+		{
+			$this->num_unrd_topics = $this->get_num_unrd_topics(array_column($event['forum_rows'], 'forum_id'));
+		}
+	}
+
+	/**
 	 * Get the number of unread posts
 	 */
 	public function viewforum_modify_topics_data(object $event): void
@@ -77,31 +88,29 @@ class noup_main_listener implements EventSubscriberInterface
 	}
 
 	/**
-	 * Set template vars for topics
+	 * Get the number of unread topics in search mode
 	 */
-	public function viewforum_modify_topicrow(object $event): void
+	public function search_modify_rowset(object $event): void
 	{
-		if ($this->user->data['is_registered'] && $this->config['load_db_lastread'])
+		if ($this->user->data['is_registered'] && $this->config['load_db_lastread'] && $event['show_results'] == 'topics')
 		{
-			$topic_row = $event['topic_row'];
+			$topic_list = array_keys($event['rowset']);
 
-			if (isset($topic_row['TOPIC_IMG_STYLE']) && !in_array($topic_row['TOPIC_IMG_STYLE'], ['forum_link', 'topic_moved']))
+			if (count($topic_list))
 			{
-				$topic_row['TOPIC_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_POSTS', (int) ($this->num_unrd_posts[$topic_row['TOPIC_ID']] ?? 0));
+				$this->search_num_unrd_posts = $this->get_num_unrd_posts($topic_list);
 			}
-
-			$event['topic_row'] = $topic_row;
 		}
 	}
 
 	/**
-	 * Get the number of unread topics
+	 * Get the number of unread topic for "Recent Topics NG"
 	 */
-	public function display_forums_before(object $event): void
+	public function recenttopics_get_topics_list(object $event): void
 	{
 		if ($this->user->data['is_registered'] && $this->config['load_db_lastread'])
 		{
-			$this->num_unrd_topics = $this->get_num_unrd_topics(array_column($event['forum_rows'], 'forum_id'));
+			$this->recenttopics_num_unrd_posts = $this->get_num_unrd_posts($event['topic_list']);
 		}
 	}
 
@@ -146,40 +155,54 @@ class noup_main_listener implements EventSubscriberInterface
 		{
 			$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_forum_topics);
 
+			if ($num_forum_topics > 0)
+			{
+				// Unread topics in a badge in the forum list
+				$forum_row['NOUP_FORUM_TOPICS_COUNTER'] = $num_forum_topics < 100 ? $num_forum_topics : '99+';
+
+				// Unread topics in the forum list
+				$forum_row['TOPICS'] = $forum_row['TOPICS'] . '<span  class="noup-replies">/' . $num_forum_topics . '</span>';
+			}
 		}
 
 		$event['forum_row'] = $forum_row;
 	}
 
 	/**
-	 * Get the number of unread topics in search mode
+	 * Set template vars for topics
 	 */
-	public function search_modify_rowset(object $event): void
-	{
-		if ($this->user->data['is_registered'] && $this->config['load_db_lastread'] && $event['show_results'] == 'topics')
-		{
-			$topic_list = array_keys($event['rowset']);
-
-			if (count($topic_list))
-			{
-				$this->search_num_unrd_posts = $this->get_num_unrd_posts($topic_list);
-			}
-		}
-	}
-
-	/**
-	 * Get the number of unread topic for "Recent Topics"
-	 */
-	public function recenttopics_get_topics_list(object $event): void
+	public function viewforum_modify_topicrow(object $event): void
 	{
 		if ($this->user->data['is_registered'] && $this->config['load_db_lastread'])
 		{
-			$this->recenttopics_num_unrd_posts = $this->get_num_unrd_posts($event['topic_list']);
+			$topic_row = $event['topic_row'];
+
+			if (isset($topic_row['TOPIC_IMG_STYLE']) && !in_array($topic_row['TOPIC_IMG_STYLE'], ['forum_link', 'topic_moved']))
+			{
+				$counter = $this->num_unrd_posts[$topic_row['TOPIC_ID']] ?? 0;
+
+				$topic_row['TOPIC_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_POSTS', (int) $counter);
+
+				if ($counter > 0)
+				{
+					// Unread post in a badge in the topic list
+					$topic_row['NOUP_TOPIC_POSTS_COUNTER'] = $counter < 100 ? $counter : '99+';
+
+					// Unread replies in the topic list
+					$unrd_replies = min($topic_row['REPLIES'], $counter);
+					if ($unrd_replies > 0)
+					{
+						$topic_row['REPLIES'] = $topic_row['REPLIES'] . '<span  class="noup-replies">/<a href="' . $topic_row['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span>';
+					}
+				}
+			}
+
+			$event['topic_row'] = $topic_row;
 		}
 	}
 
 	/**
-	 * Set template vars for "Recent Topics" and topics in search mode
+	 * Set template vars for "Recent Topics NG" and topics in search mode
 	 */
 	public function modify_tpl_ary(object $event): void
 	{
@@ -192,6 +215,28 @@ class noup_main_listener implements EventSubscriberInterface
 			if (isset($tpl_ary['TOPIC_IMG_STYLE']) && !in_array($tpl_ary['TOPIC_IMG_STYLE'], ['forum_link', 'topic_moved']))
 			{
 				$tpl_ary['TOPIC_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_POSTS', (int) $num_unrd_posts);
+
+				if ($num_unrd_posts > 0)
+				{
+					// Unread post in a badge in the topic list
+					$tpl_ary['NOUP_TOPIC_POSTS_COUNTER'] = $num_unrd_posts < 100 ? $num_unrd_posts : '99+';
+
+					// Unread replies in the topic list
+					$topic_replies = $tpl_ary['REPLIES'] ?? $tpl_ary['TOPIC_REPLIES'] ?? 0;
+					$unrd_replies  = min($topic_replies, $num_unrd_posts);
+					if ($unrd_replies > 0)
+					{
+						if (isset($tpl_ary['REPLIES']))
+						{
+							$tpl_ary['REPLIES'] = $topic_replies . '<span  class="noup-replies">/<a href="' . $tpl_ary['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span>';
+						}
+						else
+						{
+							$tpl_ary['TOPIC_REPLIES'] = $topic_replies . '<span  class="noup-replies">/<a href="' . $tpl_ary['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span>';
+						}
+
+					}
+				}
 			}
 
 			$event['tpl_ary'] = $tpl_ary;

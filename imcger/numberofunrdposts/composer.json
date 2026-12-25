@@ -2,8 +2,8 @@
     "name": "imcger/numberofunrdposts",
     "type": "phpbb-extension",
     "description": "This phpBB extension add the number of unread posts and topics to the tooltip in the forum and index view.",
-    "version": "1.0.4",
-    "time": "2026-12-22",
+    "version": "1.1.0-b1",
+    "time": "2026-12-25",
     "keywords": ["phpbb", "extension", "numberofunrdposts"],
     "license": "GPL-2.0-only",
     "authors": [
@@ -21,6 +21,12 @@
         "display-name": "Number of unread posts",
         "soft-require": {
             "phpbb/phpbb": "^3.3.1"
+        },
+        "version-check": {
+            "host": "www.phpbb.com",
+            "directory": "/customise/db/extension/numberofunrdposts",
+            "filename": "version_check",
+            "ssl": true
         }
     }
 }

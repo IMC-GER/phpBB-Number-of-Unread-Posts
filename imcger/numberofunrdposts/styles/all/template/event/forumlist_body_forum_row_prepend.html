@@ -1,0 +1,12 @@
+{#
+ * Number of unread posts
+ * An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) 2026, Thorsten Ahlers
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ #}
+
+{% if forumrow.NOUP_FORUM_TOPICS_COUNTER  is defined %}
+	<span class="noup-forum-topics noup-hidden" aria-hidden="true">{{ forumrow.NOUP_FORUM_TOPICS_COUNTER }}</span>
+{% endif %}
