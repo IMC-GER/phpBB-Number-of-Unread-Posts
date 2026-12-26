@@ -125,7 +125,7 @@ class noup_main_listener implements EventSubscriberInterface
 		}
 
 		$forum_row		  = $event['forum_row'];
-		$subforums_row	  = $event['subforums_row'];
+		$subforums_row	  = $this->config['imcger_noup_tooltip_dspl'] ? $event['subforums_row'] : [];
 		$forum_id		  = $forum_row['FORUM_ID'];
 		$num_forum_topics = $this->num_unrd_topics[$forum_id] ?? 0;
 
@@ -147,21 +147,31 @@ class noup_main_listener implements EventSubscriberInterface
 			];
 		}
 
-		if (in_array($forum_id, $this->get_passworded_forums()))
+		if (in_array($forum_id, $this->get_passworded_forums()) && $this->config['imcger_noup_tooltip_dspl'])
 		{
 			$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_PASSWORDED_FORUMS');
 		}
 		else
 		{
-			$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_forum_topics);
+			if ($this->config['imcger_noup_tooltip_dspl'])
+			{
+				// Unread post in a tooltip in the topic list
+				$forum_row['FORUM_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_forum_topics);
+			}
 
 			if ($num_forum_topics > 0)
 			{
-				// Unread topics in a badge in the forum list
-				$forum_row['NOUP_FORUM_TOPICS_COUNTER'] = $num_forum_topics < 100 ? $num_forum_topics : '99+';
+				if ($this->config['imcger_noup_badge_dspl'])
+				{
+					// Unread topics in a badge in the forum list
+					$forum_row['NOUP_FORUM_TOPICS_COUNTER'] = $num_forum_topics < 100 ? $num_forum_topics : '99+';
+				}
 
-				// Unread topics in the forum list
-				$forum_row['TOPICS'] = $forum_row['TOPICS'] . '<span  class="noup-replies">/' . $num_forum_topics . '</span>';
+				if ($this->config['imcger_noup_text_dspl'])
+				{
+					// Unread topics in the forum list
+					$forum_row['TOPICS'] = '<span  class="noup-tooltip" title="' . $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_forum_topics) . '">' . $forum_row['TOPICS'] . '<span  class="noup-replies"><span class="delimiter">|</span>' . $num_forum_topics . '</span></span>';
+				}
 			}
 		}
 
@@ -181,18 +191,28 @@ class noup_main_listener implements EventSubscriberInterface
 			{
 				$counter = $this->num_unrd_posts[$topic_row['TOPIC_ID']] ?? 0;
 
-				$topic_row['TOPIC_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_POSTS', (int) $counter);
+				if ($this->config['imcger_noup_tooltip_dspl'])
+				{
+					// Unread post in a tooltip in the topic list
+					$topic_row['TOPIC_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_POSTS', (int) $counter);
+				}
 
 				if ($counter > 0)
 				{
-					// Unread post in a badge in the topic list
-					$topic_row['NOUP_TOPIC_POSTS_COUNTER'] = $counter < 100 ? $counter : '99+';
-
-					// Unread replies in the topic list
-					$unrd_replies = min($topic_row['REPLIES'], $counter);
-					if ($unrd_replies > 0)
+					if ($this->config['imcger_noup_badge_dspl'])
 					{
-						$topic_row['REPLIES'] = $topic_row['REPLIES'] . '<span  class="noup-replies">/<a href="' . $topic_row['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span>';
+						// Unread post in a badge in the topic list
+						$topic_row['NOUP_TOPIC_POSTS_COUNTER'] = $counter < 100 ? $counter : '99+';
+					}
+
+					if ($this->config['imcger_noup_text_dspl'])
+					{
+						// Unread replies in the topic list
+						$unrd_replies = min($topic_row['REPLIES'], $counter);
+						if ($unrd_replies > 0)
+						{
+							$topic_row['REPLIES'] = '<span  class="noup-tooltip" title="' . $this->language->lang('NOUP_UNREAD_REPLIES', (int) $unrd_replies) . '">' . $topic_row['REPLIES'] . '<span  class="noup-replies"><span class="delimiter">|</span><a href="' . $topic_row['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span></span>';
+						}
 					}
 				}
 			}
@@ -214,27 +234,36 @@ class noup_main_listener implements EventSubscriberInterface
 
 			if (isset($tpl_ary['TOPIC_IMG_STYLE']) && !in_array($tpl_ary['TOPIC_IMG_STYLE'], ['forum_link', 'topic_moved']))
 			{
-				$tpl_ary['TOPIC_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_POSTS', (int) $num_unrd_posts);
+				if ($this->config['imcger_noup_tooltip_dspl'])
+				{
+					// Unread post in a tooltip in the topic list
+					$tpl_ary['TOPIC_FOLDER_IMG_ALT'] = $this->language->lang('NOUP_UNREAD_POSTS', (int) $num_unrd_posts);
+				}
 
 				if ($num_unrd_posts > 0)
 				{
-					// Unread post in a badge in the topic list
-					$tpl_ary['NOUP_TOPIC_POSTS_COUNTER'] = $num_unrd_posts < 100 ? $num_unrd_posts : '99+';
-
-					// Unread replies in the topic list
-					$topic_replies = $tpl_ary['REPLIES'] ?? $tpl_ary['TOPIC_REPLIES'] ?? 0;
-					$unrd_replies  = min($topic_replies, $num_unrd_posts);
-					if ($unrd_replies > 0)
+					if ($this->config['imcger_noup_badge_dspl'])
 					{
-						if (isset($tpl_ary['REPLIES']))
-						{
-							$tpl_ary['REPLIES'] = $topic_replies . '<span  class="noup-replies">/<a href="' . $tpl_ary['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span>';
-						}
-						else
-						{
-							$tpl_ary['TOPIC_REPLIES'] = $topic_replies . '<span  class="noup-replies">/<a href="' . $tpl_ary['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span>';
-						}
+						// Unread post in a badge in the topic list
+						$tpl_ary['NOUP_TOPIC_POSTS_COUNTER'] = $num_unrd_posts < 100 ? $num_unrd_posts : '99+';
+					}
 
+					if ($this->config['imcger_noup_text_dspl'])
+					{
+						// Unread replies in the topic list
+						$topic_replies = $tpl_ary['REPLIES'] ?? $tpl_ary['TOPIC_REPLIES'] ?? 0;
+						$unrd_replies  = min($topic_replies, $num_unrd_posts);
+						if ($unrd_replies > 0)
+						{
+							if (isset($tpl_ary['REPLIES']))
+							{
+								$tpl_ary['REPLIES'] = '<span  class="noup-tooltip" title="' . $this->language->lang('NOUP_UNREAD_REPLIES', (int) $unrd_replies) . '">' . $topic_replies . '<span  class="noup-replies"><span class="delimiter">|</span><a href="' . $tpl_ary['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span></span>';
+							}
+							else
+							{
+								$tpl_ary['TOPIC_REPLIES'] = '<span  class="noup-tooltip" title="' . $this->language->lang('NOUP_UNREAD_REPLIES', (int) $unrd_replies) . '">' . $topic_replies . '<span  class="noup-replies"><span class="delimiter">|</span><a href="' . $tpl_ary['U_NEWEST_POST'] . '">' . $unrd_replies . '</a></span></span>';
+							}
+						}
 					}
 				}
 			}
@@ -251,9 +280,13 @@ class noup_main_listener implements EventSubscriberInterface
 		if (count($this->js_subforums_title))
 		{
 			$this->template->assign_vars([
-				'noup_subforums_title' => $this->js_subforums_title,
+				'noup_subforums_title'	=> $this->js_subforums_title,
 			]);
 		}
+
+		$this->template->assign_vars([
+			'S_NOUP_TOOLTIP_DSPL'	=> (bool) $this->config['imcger_noup_tooltip_dspl'],
+		]);
 	}
 
 	/**

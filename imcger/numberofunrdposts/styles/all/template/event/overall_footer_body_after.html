@@ -24,18 +24,38 @@ jQuery(
 		phpbb.addAjaxCallback(
 			'mark_forums_read', function(res) {
 				phpbbForumsCallback(res);
-				$('.forabg .topiclist.forums dt').attr('title', '{{ lang('NOUP_UNREAD_TOPICS', 0)|e('js') }}');
-				$('.forabg.rtng .topiclist.topics dt, .forabg.recent-topics .topiclist.topics dt').attr('title', '{{ lang('NOUP_UNREAD_POSTS', 0)|e('js') }}');
-
+				{% if S_NOUP_TOOLTIP_DSPL %}
+					$('.forabg .topiclist.forums dt').attr('title', '{{ lang('NOUP_UNREAD_TOPICS', 0)|e('js') }}');
+					$('.forabg.rtng .topiclist.topics dt, .forabg.recent-topics .topiclist.topics dt').attr('title', '{{ lang('NOUP_UNREAD_POSTS', 0)|e('js') }}');
+				{% endif %}
+				$('.noup-forum-topics, .noup-topic-posts').addClass('noup-hidden');
+				$('.noup-replies').addClass('noup-hidden');
+				$('.noup-tooltip').removeAttr('title');
 			}
 		);
 
 		phpbb.addAjaxCallback(
 			'mark_topics_read', function(res) {
 				phpbbTopicsCallback(res);
-				$('.forumbg .topiclist.topics dt').attr('title', '{{ lang('NOUP_UNREAD_POSTS', 0)|e('js') }}');
+				{% if S_NOUP_TOOLTIP_DSPL %}
+					$('.forumbg .topiclist.topics dt').attr('title', '{{ lang('NOUP_UNREAD_POSTS', 0)|e('js') }}');
+				{% endif %}
+				$('.noup-forum-topics, .noup-topic-posts').addClass('noup-hidden');
+				$('.noup-replies').addClass('noup-hidden');
+				$('.noup-tooltip').removeAttr('title');
 			}
 		);
+
+		// Move badges to the .row-item
+		$('.noup-forum-topics, .noup-topic-posts').each(function() {
+			$(this).prependTo($(this).next());
+			$(this).removeClass('noup-hidden');
+		});
+
+		$('.noup-search-posts').each(function() {
+			$(this).prependTo($(this).next('li').find('dl').first());
+			$(this).removeClass('noup-hidden');
+		});
 	}
 );
 </script>

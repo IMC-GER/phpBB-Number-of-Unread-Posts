@@ -1,11 +1,15 @@
 # Number of unread posts
 
 ## Changelog
-- v1.1.0-b1 25.12.2026
+- v1.1.0-b2 26.12.2026
   - Added: A badge has been added to the forum icon displaying the number of unread topics.
   - Added: A badge has been added to the topic icon displaying the number of unread posts.
   - Added: The number of unread topics has been added to the 'TOPICS' column in the 'Index' and 'Forum' views.
   - Added: The number of unread posts has been added to the 'REPLIES' column in the topics list.
+  - Added: Added an ACP module for settings.
+  - Added: The display of the tooltip can be turned on or off.
+  - Added: The display of the badge can be turned on or off.
+  - Added: The display of the number of unread posts in the replies or topica column can be turned on or off.
 
 - v1.0.4 22.12.2026
   - Added: Change title when forums or topics mark unread.

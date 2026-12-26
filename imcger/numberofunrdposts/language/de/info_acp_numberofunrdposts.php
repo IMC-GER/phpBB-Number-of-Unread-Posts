@@ -35,6 +35,23 @@ if (empty($lang) || !is_array($lang))
 //
 
 $lang = array_merge($lang, [
+	// Language pack author
+	'NOUP_LANG_DESC'			=> 'Deutsch (Du)',
+	'NOUP_LANG_EXT_VER'			=> '1.1.0',
+	'NOUP_LANG_AUTHOR'			=> 'IMC-Ger',
+
+	// ACP settings
+	'NOUP_TITLE'				=> 'Anzahl ungelesener Beiträge',
+	'NOUP_TITLE_EXPLAIN'		=> 'Einstellungen für die Anzeige der Anzahl ungelesener Themen und Beiträge.',
+	'NOUP_SETTINGS'				=> 'Einstellungen',
+	'NOUP_SETTING_SAVED'		=> 'Einstellungen erfolgreich gespeichert.',
+	'NOUP_TOOLTIP_DSPL'			=> 'Als Tooltipp anzeigen',
+	'NOUP_TOOLTIP_DSPL_EXPLAIN'	=> 'Die Anzahl der ungelesenen Themen und Beiträge werden in den Foren und in den Themenlisten als Tooltip zum Titel des jeweiligen Themas angezeigt.',
+	'NOUP_BADGE_DSPL'			=> 'Als Emblem anzeigen',
+	'NOUP_BADGE_DSPL_EXPLAIN'	=> 'Die Anzahl ungelesenen Themen und Beiträge werden als Emblem dem Foren bzw. Themensymbol hinzugefügt.',
+	'NOUP_TEXT_DSPL'			=> 'Als Text anzeigen',
+	'NOUP_TEXT_DSPL_EXPLAIN'	=> 'Die Anzahl ungelesenen Antworten in den Themen und Beiträge werde in der Spalte Themen/Antworten in den Foren und Themenlisten angezeigt.',
+
 	// Check php and phpBB extension requirments
 	'IMCGER_REQUIRE_SERVER_SIDE_MARKING' => 'Für die Funktion dieser Erweiterung muss die <u><a href="%s">Serverseitige Gelesen-Markierung</a></u> aktiviert sein.<br>Bitte aktualisiere deine Einstellungen.',
 	'IMCGER_REQUIRE_PHP'				 => 'Deine php Version ist %1$s. Benötigt wird eine Version %2$s.',

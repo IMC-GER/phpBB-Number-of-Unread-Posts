@@ -1,4 +1,13 @@
 services:
+    imcger.numberofunrdposts.admin.controller:
+        class: 'imcger\numberofunrdposts\controller\noup_admin_controller'
+        arguments:
+            - '@config'
+            - '@template'
+            - '@language'
+            - '@request'
+            - '@ext.manager'
+
     imcger.numberofunrdposts.listener:
         class: imcger\numberofunrdposts\event\noup_main_listener
         arguments:

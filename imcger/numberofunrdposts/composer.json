@@ -1,9 +1,9 @@
 {
     "name": "imcger/numberofunrdposts",
     "type": "phpbb-extension",
-    "description": "This phpBB extension add the number of unread posts and topics to the tooltip in the forum and index view.",
-    "version": "1.1.0-b1",
-    "time": "2026-12-25",
+    "description": "This phpBB extension add the number of unread posts and topics to the tooltip in the forum and index view. It can add an badge to displaying the number of unread topics to the forum and topic icon and display the numbers in the topics or replies column.",
+    "version": "1.1.0-b2",
+    "time": "2026-12-26",
     "keywords": ["phpbb", "extension", "numberofunrdposts"],
     "license": "GPL-2.0-only",
     "authors": [

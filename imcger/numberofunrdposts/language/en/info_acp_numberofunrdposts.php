@@ -35,6 +35,23 @@ if (empty($lang) || !is_array($lang))
 //
 
 $lang = array_merge($lang, [
+	// Language pack author
+	'NOUP_LANG_DESC'			=> 'English',
+	'NOUP_LANG_EXT_VER'			=> '1.1.0',
+	'NOUP_LANG_AUTHOR'			=> 'IMC-Ger',
+
+	// ACP settings
+	'NOUP_TITLE'				=> 'Number of unread posts',
+	'NOUP_TITLE_EXPLAIN'		=> 'Settings for displaying the number of unread topics and posts.',
+	'NOUP_SETTINGS'				=> 'Settings',
+	'NOUP_SETTING_SAVED'		=> 'Settings saved successfully.',
+	'NOUP_TOOLTIP_DSPL'			=> 'Display as tooltip',
+	'NOUP_TOOLTIP_DSPL_EXPLAIN'	=> 'The number of unread topics and posts is displayed as a tooltip of the topics title in the forums and topics list.',
+	'NOUP_BADGE_DSPL'			=> 'Display as badge',
+	'NOUP_BADGE_DSPL_EXPLAIN'	=> 'The number of unread topics and posts is displayed as an badge next to the forum or topic icon.',
+	'NOUP_TEXT_DSPL'			=> 'Display as text',
+	'NOUP_TEXT_DSPL_EXPLAIN'	=> 'The number of unread topics and posts is displayed in the “Topics/Replies” column in the forums and topic lists.',
+
 	// Check php and phpBB extension requirments
 	'IMCGER_REQUIRE_SERVER_SIDE_MARKING' => 'For this extension to work, <u><a href="%s">Server-Side topic marking</a></u> must be enabled.<br>Please update your settings.',
 	'IMCGER_REQUIRE_PHP'				 => 'Your php Version is %1$s. Version %2$s is required.',

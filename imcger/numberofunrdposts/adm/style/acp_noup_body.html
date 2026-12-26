@@ -1,0 +1,80 @@
+{#
+ * Number of unread posts
+ * An extension for the phpBB Forum Software package.
+ *
+ * @copyright (c) 2026, Thorsten Ahlers
+ * @license GNU General Public License, version 2 (GPL-2.0)
+ *
+ #}
+
+ {% include 'overall_header.html' %}
+
+{% INCLUDECSS '@imcger_numberofunrdposts/acp_toggle.css' %}
+{% INCLUDECSS '@imcger_numberofunrdposts/acp_noup.css' %}
+
+<h1>{{ lang('NOUP_TITLE') }}</h1>
+
+<p>{{ lang('NOUP_TITLE_EXPLAIN') }}</p>
+
+<form id="noup_settings" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend>{{ lang('NOUP_SETTINGS') }}</legend>
+		<dl>
+			<dt>
+				<label for="imcger_noup_tooltip_dspl">{{ lang('NOUP_TOOLTIP_DSPL') ~ lang('COLON') }}</label><br>
+				<span>{{ lang('NOUP_TOOLTIP_DSPL_EXPLAIN') }}</span>
+			</dt>
+			<dd>
+				{{ _self.switch('imcger_noup_tooltip_dspl', NOUP_TOOLTIP_DSPL) }}
+			</dd>
+		</dl>
+		<dl>
+			<dt>
+				<label for="imcger_noup_badge_dspl">{{ lang('NOUP_BADGE_DSPL') ~ lang('COLON') }}</label><br>
+				<span>{{ lang('NOUP_BADGE_DSPL_EXPLAIN') }}</span>
+			</dt>
+			<dd>
+				{{ _self.switch('imcger_noup_badge_dspl', NOUP_BADGE_DSPL) }}
+			</dd>
+		</dl>
+		<dl>
+			<dt>
+				<label for="imcger_noup_text_dspl">{{ lang('NOUP_TEXT_DSPL') ~ lang('COLON') }}</label><br>
+				<span>{{ lang('NOUP_TEXT_DSPL_EXPLAIN') }}</span>
+			</dt>
+			<dd>
+				{{ _self.switch('imcger_noup_text_dspl', NOUP_TEXT_DSPL) }}
+			</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend>{{ lang('ACP_SUBMIT_CHANGES') }}</legend>
+
+		<p class="submit-buttons">
+			<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}">
+			<input class="button2" type="reset" id="reset" name="reset" value="{{ lang('RESET') }}">
+		</p>
+	</fieldset>
+
+	{{ S_FORM_TOKEN }}
+</form>
+
+<p class="imcger-copyright">
+	{{ NOUP_TITLE }} v{{ NOUP_EXT_VER }} &copy; IMC-Ger<br>
+	{{ lang('NOUP_LANG_DESC') }} v{{ lang('NOUP_LANG_EXT_VER') }} &bull; {{ lang('NOUP_LANG_AUTHOR') }}
+</p>
+
+{% include 'overall_footer.html' %}
+
+{% macro switch(name, checked = false, type = null) -%}
+	{% set type = type ?? (TOGGLECTRL_TYPE in ['toggle', 'checkbox', 'radio'] ? TOGGLECTRL_TYPE : 'toggle') -%}
+	{% if type in ['toggle', 'checkbox'] -%}
+		<input type="checkbox" class="{{ type }}" id="{{ name }}" name="{{ name }}" value="1"{{ checked ? ' checked' }}>
+	{%- elseif type == 'radio' -%}
+		<label><input type="radio" class="radio" id="{{ name }}" name="{{ name }}" value="1"{{ checked ? ' checked' }}> {{ lang('YES') }}</label>
+		<label><input type="radio" class="radio" id="{{ name }}" name="{{ name }}" value="0"{{ !checked ? ' checked' }}> {{ lang('NO') }}</label>
+	{%- endif %}
+	{#- v1.3.1 #}
+{%- endmacro %}
+
