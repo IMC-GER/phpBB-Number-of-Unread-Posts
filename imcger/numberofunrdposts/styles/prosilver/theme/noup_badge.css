@@ -53,6 +53,6 @@ dl.row-item dt, dl.row-item dd {
 }
 
 /* Trennzeichen */
-.delimiter {
+.noup-delimiter {
 	margin: 0 1px;
 }

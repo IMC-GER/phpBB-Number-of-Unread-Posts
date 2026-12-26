@@ -48,13 +48,15 @@ jQuery(
 
 		// Move badges to the .row-item
 		$('.noup-forum-topics, .noup-topic-posts').each(function() {
-			$(this).prependTo($(this).next());
-			$(this).removeClass('noup-hidden');
+			if ($(this).prependTo($(this).next('.row-item')).length > 0) {
+				$(this).removeClass('noup-hidden');
+			}
 		});
 
 		$('.noup-search-posts').each(function() {
-			$(this).prependTo($(this).next('li').find('dl').first());
-			$(this).removeClass('noup-hidden');
+			if ($(this).prependTo($(this).next('li').find('.row-item')).length > 0) {
+				$(this).removeClass('noup-hidden');
+			}
 		});
 	}
 );
