@@ -17,7 +17,7 @@
 .noup-topic-posts,
 .noup-search-posts {
 	position: absolute;
-	display: inline-flex;
+	display: flex;
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
@@ -29,13 +29,13 @@
 	/* Badge colour */
 	color: #FFFFFF;
 	background-color: #D31141;
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+	box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.55);
 
 	/* Badge size */
 	min-width: 18px;
 	height: 18px;
 	border-radius: 9px;
-	padding: 0 2px;
+	padding: 2px;
 
 	/* Badge position */
 	top: calc(50% - 20px);

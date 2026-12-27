@@ -1,7 +1,7 @@
 # Number of unread posts
 
 ## Changelog
-- v1.1.0-b3 26.12.2026
+- v1.1.0-rc 27.12.2026
   - Added: A badge has been added to the forum icon displaying the number of unread topics.
   - Added: A badge has been added to the topic icon displaying the number of unread posts.
   - Added: The number of unread topics has been added to the 'TOPICS' column in the 'Index' and 'Forum' views.
