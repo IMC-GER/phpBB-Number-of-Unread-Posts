@@ -30,7 +30,10 @@ jQuery(
 				{% endif %}
 				$('.noup-forum-topics, .noup-topic-posts').addClass('noup-hidden');
 				$('.noup-replies').addClass('noup-hidden');
-				$('.noup-tooltip').removeAttr('title');
+				$('.noup-tooltip').each(function() {
+					$(this).closest('dd').removeAttr('title');
+					$(this).removeAttr('title');
+				});
 			}
 		);
 
@@ -42,9 +45,20 @@ jQuery(
 				{% endif %}
 				$('.noup-forum-topics, .noup-topic-posts').addClass('noup-hidden');
 				$('.noup-replies').addClass('noup-hidden');
-				$('.noup-tooltip').removeAttr('title');
+				$('.noup-tooltip').each(function() {
+					$(this).closest('dd').removeAttr('title');
+					$(this).removeAttr('title');
+				});
 			}
 		);
+
+		// Copy tooltip to TOPICS/REPLIES column
+		$('.noup-tooltip').each(function() {
+			let titel = $(this).attr('title');
+			if (titel) {
+				$(this).closest('dd').attr('title', titel);
+			}
+		});
 
 		// Move badges to the .row-item
 		$('.noup-forum-topics, .noup-topic-posts').each(function() {
@@ -61,4 +75,3 @@ jQuery(
 	}
 );
 </script>
-
