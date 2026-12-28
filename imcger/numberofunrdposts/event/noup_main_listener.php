@@ -63,6 +63,13 @@ class noup_main_listener implements EventSubscriberInterface
 	public function user_setup_after(): void
 	{
 		$this->language->add_lang('noup_common', 'imcger/numberofunrdposts');
+
+		$this->template->assign_vars([
+			'S_NOUP_ACTIVE'		  => $this->user->data['is_registered'] && $this->config['load_db_lastread'] && ($this->config['imcger_noup_tooltip_dspl'] || $this->config['imcger_noup_badge_dspl'] || $this->config['imcger_noup_text_dspl']),
+			'S_NOUP_TOOLTIP_DSPL' => (bool) $this->config['imcger_noup_tooltip_dspl'],
+			'S_NOUP_BADGE_DSPL'	  => (bool) $this->config['imcger_noup_badge_dspl'],
+			'S_NOUP_TEXT_DSPL'	  => (bool) $this->config['imcger_noup_text_dspl'],
+		]);
 	}
 
 	/**
@@ -131,9 +138,10 @@ class noup_main_listener implements EventSubscriberInterface
 
 		foreach ($subforums_row as $subforum)
 		{
+			$subforum_id		= 0;
 			$num_subforum_topic = 0;
-			$query = parse_url($subforum['U_SUBFORUM'], PHP_URL_QUERY);
-			parse_str($query, $query_ary);
+			$subforum_url		= htmlspecialchars_decode($subforum['U_SUBFORUM'], ENT_COMPAT);
+			parse_str((string) parse_url($subforum_url, PHP_URL_QUERY), $query_ary);
 
 			if (isset($query_ary['f']))
 			{
@@ -142,7 +150,7 @@ class noup_main_listener implements EventSubscriberInterface
 			}
 
 			$this->js_subforums_title[] = [
-				'URL'	=> $subforum['U_SUBFORUM'],
+				'URL'	=> $subforum_url,
 				'TITLE' => in_array($subforum_id, $this->get_passworded_forums()) ? $this->language->lang('NOUP_PASSWORDED_FORUMS') : $this->language->lang('NOUP_UNREAD_TOPICS', (int) $num_subforum_topic),
 			];
 		}
@@ -280,13 +288,9 @@ class noup_main_listener implements EventSubscriberInterface
 		if (count($this->js_subforums_title))
 		{
 			$this->template->assign_vars([
-				'noup_subforums_title'	=> $this->js_subforums_title,
+				'noup_subforums_title' => $this->js_subforums_title,
 			]);
 		}
-
-		$this->template->assign_vars([
-			'S_NOUP_TOOLTIP_DSPL'	=> (bool) $this->config['imcger_noup_tooltip_dspl'],
-		]);
 	}
 
 	/**

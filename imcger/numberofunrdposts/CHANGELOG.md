@@ -1,7 +1,7 @@
 # Number of unread posts
 
 ## Changelog
-- v1.1.0-rc 27.12.2026
+- v1.1.0-rc2 28.12.2026
   - Added: A badge has been added to the forum icon displaying the number of unread topics.
   - Added: A badge has been added to the topic icon displaying the number of unread posts.
   - Added: The number of unread topics has been added to the 'TOPICS' column in the 'Index' and 'Forum' views.
@@ -10,7 +10,8 @@
   - Added: The display of the tooltip can be turned on or off.
   - Added: The display of the badge can be turned on or off.
   - Added: The display of the number of unread posts in the replies or topica column can be turned on or off.
-
+  - Fixed: phpBB Debug Warning: Undefined variable $subforum_id.
+  
 - v1.0.4 22.12.2026
   - Added: Change title when forums or topics mark unread.
   - Fixed: Sometimes the list of passworded forums is read before the password is checked. 
